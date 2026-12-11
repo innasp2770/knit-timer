@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#4a1d5c">
+<title>Сколько вяжу</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;800&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday hobby tool, warm, calm, quick to read at a glance
+   IDEA the paper tag tied to each project bag, one per yarn colour
+   PICTURE the live timer of the project being knitted, huge, on the plum band
+   COLOUR heather plum ground, white, yarn pink accent, mustard support, one yarn colour per project
+   TYPE Outfit + Nunito Sans
+   LAYOUT plum band with title and live timer; project cards in a grid below; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16111a);--ink:light-dark(#1d1422,#f3ecf6);--mute:light-dark(#6b5d72,#b5a8bc);--card:light-dark(#f7f1f9,#221a28);--line:light-dark(#e6dbec,#3a2d42);--plum:light-dark(#4a1d5c,#2b1235);--pink:#ff5c8a;--mus:#f4b63f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:Outfit,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+h2{font-size:24px;margin-bottom:14px}
+.wrap{max-width:1100px;margin:0 auto}
+.band{padding:clamp(20px,4vw,44px) max(5vw,16px)}
+.top{background:var(--plum);color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;justify-content:space-between;margin-bottom:20px}
+.bar h1{font-size:clamp(32px,6vw,48px)}
+.sub{opacity:.85;margin-top:6px;max-width:46ch}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 16px;cursor:pointer;font-weight:700}
+button:focus-visible,input:focus-visible{outline:3px solid var(--mus);outline-offset:2px}
+.top button{background:#ffffff1c;border-color:#ffffff55;color:#fff}
+.hero{background:#ffffff12;border:1px solid #ffffff30;border-radius:20px;padding:clamp(18px,3.5vw,32px)}
+.hero .who{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:700}
+.yarn{width:18px;height:18px;border-radius:50%;flex:none;box-shadow:inset -3px -3px 0 #0003}
+.clock{font-family:Outfit,sans-serif;font-weight:800;font-size:clamp(60px,15vw,120px);line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap;margin:12px 0 8px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 20px;opacity:.9}
+.meta b{white-space:nowrap}
+.hero .go{margin-top:20px;width:100%;min-height:64px;font-size:22px;border:0;border-radius:16px;background:var(--mus);color:#2b1235;font-family:Outfit,sans-serif;font-weight:800}
+.idle{font-size:clamp(24px,4vw,32px);font-family:Outfit,sans-serif;font-weight:800}
+.warn{margin-top:16px;background:var(--mus);color:#2b1235;border-radius:14px;padding:12px 14px;font-weight:600}
+.warn .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+.warn button{background:#fff;color:#2b1235;border:0}
+.warn input{width:90px;min-height:44px;border-radius:10px;border:0;padding:0 10px;color:#2b1235;background:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.card.on{border:2px solid var(--pink)}
+.head{display:flex;align-items:center;gap:10px}
+.head h3{font-size:22px;flex:1;overflow-wrap:anywhere}
+.tot{font-family:Outfit,sans-serif;font-weight:800;font-size:40px;line-height:1.1;margin:10px 0 2px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.small{font-size:14px;color:var(--mute)}
+.small b{color:var(--ink);white-space:nowrap}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.play{background:var(--pink);color:#fff;border:0;min-width:120px}
+.play.on{background:var(--mus);color:#2b1235}
+.ghost{background:transparent}
+.danger{background:#c8264f;color:#fff;border:0}
+.more{margin-top:14px;border-top:1px solid var(--line);padding-top:14px;display:grid;gap:16px}
+.more h4{margin:0 0 6px;font-size:16px}
+.field{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.field input{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px;width:110px}
+.field input.wide{flex:1;min-width:160px;width:auto}
+.log{list-style:none;margin:0;padding:0;max-height:240px;overflow:auto}
+.log li{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.log button{min-height:36px;padding:0 10px;font-size:14px}
+.link{font-size:14px;overflow-wrap:anywhere;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.add{margin-top:16px}
+.addform{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.addform input{flex:1;min-width:180px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px}
+.done{list-style:none;margin:0;padding:0}
+.done li{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.done li span:first-child{flex:1;font-weight:700}
+.foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.note{font-size:14px;color:var(--mute);margin-top:8px}
+.over{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:#16111add;z-index:9}
+.over.show{display:flex}
+.pop{width:min(460px,100%);border-radius:24px;padding:28px;color:#fff;text-align:center;background:var(--pink);animation:pop .25s ease-out}
+.pop.p{background:var(--plum);border:2px solid #ffffff40}
+.pop .t1{font-family:Outfit,sans-serif;font-weight:800;font-size:clamp(30px,8vw,42px);line-height:1.1}
+.pop .t2{font-size:20px;font-weight:700;margin-top:6px;overflow-wrap:anywhere}
+.pop .t3{font-family:Outfit,sans-serif;font-weight:800;font-size:clamp(44px,12vw,64px);margin:14px 0 4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pop .t4{opacity:.9;min-height:1.5em}
+.pop .row{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+.pop button{background:#fff;color:#2b1235;border:0;min-width:120px}
+.pop button.ghost{background:transparent;color:#fff;border:1px solid #ffffff80}
+@keyframes pop{from{transform:scale(.92);opacity:0}}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;display:none;z-index:10}
+.toast.show{display:block}
+</style>
+</head>
+<body>
+<section class="band top">
+ <div class="wrap">
+  <div class="bar">
+   <div>
+    <h1 data-t="title">Сколько вяжу</h1>
+    <div class="sub" data-t="sub"></div>
+   </div>
+   <button id="lang" aria-label="Language">EN</button>
+  </div>
+  <div class="hero" id="hero"></div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2 data-t="projects">Проекты</h2>
+  <div class="grid" id="list"></div>
+  <button class="add" id="addbtn" data-t="add">+ Новый проект</button>
+  <form class="addform" id="addform" hidden>
+   <input id="newname" maxlength="40" aria-label="Project name">
+   <button type="submit" class="play" data-t="create">Создать</button>
+   <button type="button" class="ghost" id="addcancel" data-t="cancel">Отмена</button>
+  </form>
+
+  <div id="donewrap" hidden>
+   <h2 style="margin-top:40px" data-t="done">Завершённые проекты</h2>
+   <ul class="done" id="done"></ul>
+  </div>
+
+  <h2 style="margin-top:40px" data-t="backup">Резервная копия</h2>
+  <div class="foot">
+   <button id="dl" data-t="download">Скачать копию</button>
+   <label class="note" style="margin:0"><span data-t="restore">Восстановить из файла</span>
+    <input type="file" id="up" accept=".json,application/json" style="display:block;margin-top:6px;font-size:14px">
+   </label>
+  </div>
+  <p class="note" id="storenote"></p>
+ </div>
+</section>
+
+<div class="over" id="over" role="dialog" aria-modal="true" aria-live="assertive">
+ <div class="pop" id="pop">
+  <div class="t1" id="o1"></div>
+  <div class="t2" id="o2"></div>
+  <div class="t3" id="o3"></div>
+  <div class="t4" id="o4"></div>
+  <div class="row"><button class="ghost" id="oundo" data-t="undo">Отменить</button><button id="ook" data-t="ok">Готово</button></div>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const KEY='knit-timer-v1',H=36e5,D=864e5,M=6e4;
+const COLORS=['#ff5c8a','#f4b63f','#2bb3a3','#9b7bea','#ff7a59','#4f8ff7'];
+const T={
+ ru:{title:'Сколько вяжу',sub:'Коснулись метки — время пошло. Коснулись ещё раз — пауза.',projects:'Проекты',add:'+ Новый проект',create:'Создать',cancel:'Отмена',newName:'Название, например «Свитер»',
+  idle:'Сейчас ничего не вяжется',idleHint:'Коснитесь NFC-метки проекта или нажмите «Старт» у нужного проекта.',now:'Вяжется сейчас',session:'Эта сессия',total:'Всего',
+  start:'Старт',pause:'Пауза',started:'Вязание пошло',paused:'Пауза',totalProj:'всего по проекту',autoPaused:'На паузу поставлен: ',undo:'Отменить',ok:'Готово',undone:'Отменено',
+  details:'Подробнее',hide:'Свернуть',sessions:'Сессии',noSessions:'Сессий пока нет',adj:'Ручные поправки',fixTime:'Поправить время, минут',plus:'+ Добавить',minus:'− Убрать',
+  rename:'Название',save:'Сохранить',finish:'Завершить проект',reset:'Обнулить',del:'Удалить',sure:'Точно?',yes:'Да',no:'Нет',
+  tag:'Ссылка для NFC-метки',copy:'Копировать',copied:'Скопировано',tagHow:'NFC Tools → Write → Add a record → URL → вставьте ссылку → Write → приложите метку.',
+  long:'Таймер идёт уже {t}. Забыли остановить?',stopNow:'Остановить сейчас',knitMin:'Вязала минут:',fix:'Исправить',
+  done:'Завершённые проекты',back:'Вернуть в работу',backup:'Резервная копия',download:'Скачать копию',restore:'Восстановить из файла',restored:'Данные восстановлены',bad:'Не удалось прочитать файл',
+  noStore:'Внимание: браузер не сохраняет данные, время пропадёт после закрытия страницы.',store:'Всё хранится в браузере на этом телефоне. Раз в месяц скачивайте копию.',
+  today:'сегодня',week:'за 7 дней',nSess:'сессий',h:'ч',m:'мин',resetDone:'Время обнулено',newProj:'Проект',lang:'EN'},
+ en:{title:'Knit Clock',sub:'Tap the tag and the clock runs. Tap again to pause.',projects:'Projects',add:'+ New project',create:'Create',cancel:'Cancel',newName:'Name, e.g. "Sweater"',
+  idle:'Nothing on the needles right now',idleHint:'Tap a project NFC tag or press Start on a project.',now:'Knitting now',session:'This session',total:'Total',
+  start:'Start',pause:'Pause',started:'Knitting started',paused:'Paused',totalProj:'total on this project',autoPaused:'Paused: ',undo:'Undo',ok:'Done',undone:'Undone',
+  details:'Details',hide:'Hide',sessions:'Sessions',noSessions:'No sessions yet',adj:'Manual corrections',fixTime:'Correct the time, minutes',plus:'+ Add',minus:'− Remove',
+  rename:'Name',save:'Save',finish:'Finish project',reset:'Reset',del:'Delete',sure:'Sure?',yes:'Yes',no:'No',
+  tag:'Link for the NFC tag',copy:'Copy',copied:'Copied',tagHow:'NFC Tools → Write → Add a record → URL → paste the link → Write → hold the tag.',
+  long:'The clock has been running for {t}. Forgot to stop?',stopNow:'Stop now',knitMin:'I knitted minutes:',fix:'Fix',
+  done:'Finished projects',back:'Back to active',backup:'Backup',download:'Download backup',restore:'Restore from file',restored:'Data restored',bad:'Could not read the file',
+  noStore:'Warning: this browser does not keep data, time will be lost when the page closes.',store:'Everything is stored in the browser on this phone. Download a backup once a month.',
+  today:'today',week:'last 7 days',nSess:'sessions',h:'h',m:'min',resetDone:'Time reset',newProj:'Project',lang:'RU'}
+};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const now=()=>Date.now();
+let canStore=true,st=null;
+try{const r=localStorage.getItem(KEY);if(r)st=JSON.parse(r);localStorage.setItem(KEY+'-t','1')}catch(e){canStore=false}
+if(!st||!Array.isArray(st.projects))st={lang:'ru',projects:[{id:'p1',name:'Проект 1',color:COLORS[0],sessions:[],adj:0,run:null,done:false}],last:null};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){canStore=false}};
+const L=k=>(T[st.lang]||T.ru)[k];
+const P=id=>st.projects.find(p=>p.id===id);
+const active=()=>st.projects.filter(p=>!p.done);
+const sumIn=(p,from)=>p.sessions.reduce((a,x)=>a+Math.max(0,x.e-Math.max(x.s,from)),0)+(p.run?now()-Math.max(p.run,from):0);
+const total=p=>Math.max(0,p.sessions.reduce((a,x)=>a+(x.e-x.s),0)+(p.adj||0)+(p.run?now()-p.run:0));
+const clock=ms=>{const t=Math.floor(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return h+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')};
+const hm=ms=>{const m=Math.round(Math.abs(ms)/M),h=Math.floor(m/60);return (ms<0?'−':'')+(h?h+' '+L('h')+' '+(m%60)+' '+L('m'):m+' '+L('m'))};
+const loc=()=>st.lang==='en'?'en-GB':'ru-RU';
+const fmtD=t=>new Date(t).toLocaleDateString(loc(),{day:'numeric',month:'short'});
+const fmtT=t=>new Date(t).toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'});
+const dayStart=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
+const plural=n=>{if(st.lang==='en')return n===1?'session':'sessions';const a=n%10,b=n%100;return a===1&&b!==11?'сессия':a>=2&&a<=4&&(b<12||b>14)?'сессии':'сессий'};
+const nextId=()=>{let n=1;while(P('p'+n))n++;return 'p'+n};
+const tagUrl=id=>location.origin+location.pathname+'?t='+encodeURIComponent(id);
+const toast=s=>{$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('show'),2200)};
+const buzz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
+
+function pauseP(p){if(p.run){p.sessions.push({s:p.run,e:now()});p.run=null}}
+function startP(p){const others=[];st.projects.forEach(q=>{if(q!==p&&q.run){pauseP(q);others.push(q.name)}});p.run=now();p.done=false;return others}
+
+let open=new Set(),confirmAsk=null,snap=null,overT=null;
+
+function tap(id,fromTag){
+ if(!/^[A-Za-z0-9]{1,12}$/.test(id))return;
+ if(fromTag&&st.last&&st.last.id===id&&now()-st.last.ts<4000)return;
+ snap=JSON.stringify(st);
+ let p=P(id);
+ if(!p){p={id,name:L('newProj')+' '+(/^p\d+$/.test(id)?id.slice(1):id),color:COLORS[st.projects.length%COLORS.length],sessions:[],adj:0,run:null,done:false};st.projects.push(p)}
+ let others=[],started;
+ if(p.run){pauseP(p);started=false}else{others=startP(p);started=true}
+ st.last={id,ts:now()};save();render();buzz(started?[60,40,60]:120);
+ showOver(p,started,others);
+}
+
+function showOver(p,started,others){
+ $('pop').className='pop'+(started?'':' p');
+ $('o1').textContent=started?'▶ '+L('started'):'⏸ '+L('paused');
+ $('o2').textContent=p.name;
+ $('o3').textContent=clock(total(p));
+ $('o4').textContent=started&&others.length?L('autoPaused')+others.join(', '):L('totalProj');
+ $('over').classList.add('show');
+ clearTimeout(overT);overT=setTimeout(closeOver,9000);
+ overP=started?p.id:null;
+}
+let overP=null;
+function closeOver(){$('over').classList.remove('show');snap=null;overP=null}
+$('ook').onclick=closeOver;
+$('oundo').onclick=()=>{if(snap){st=JSON.parse(snap);st.last=null;save();render();toast(L('undone'))}closeOver()};
+$('over').addEventListener('click',e=>{if(e.target.id==='over')closeOver()});
+
+function heroHtml(){
+ const run=st.projects.filter(p=>p.run);
+ if(!run.length){
+  return '<div class="idle">'+esc(L('idle'))+'</div><p class="sub">'+esc(L('idleHint'))+'</p>';
+ }
+ return run.map(p=>{
+  const ses=now()-p.run,long=ses>3*H;
+  return '<div class="who"><span class="yarn" style="background:'+esc(p.color)+'"></span>'+esc(L('now'))+': '+esc(p.name)+'</div>'+
+  '<div class="clock" data-live="t" data-id="'+esc(p.id)+'">'+clock(total(p))+'</div>'+
+  '<div class="meta"><span>'+esc(L('session'))+': <b data-live="s" data-id="'+esc(p.id)+'">'+clock(ses)+'</b></span><span>'+esc(L('today'))+': <b>'+hm(sumIn(p,dayStart()))+'</b></span></div>'+
+  (long?'<div class="warn">'+esc(L('long').replace('{t}',hm(ses)))+'<div class="row"><button data-a="pause" data-id="'+esc(p.id)+'">'+esc(L('stopNow'))+'</button><span>'+esc(L('knitMin'))+'</span><input type="number" min="1" inputmode="numeric" id="fixmin-'+esc(p.id)+'" aria-label="minutes"><button data-a="fixrun" data-id="'+esc(p.id)+'">'+esc(L('fix'))+'</button></div></div>':'')+
+  '<button class="go" data-a="toggle" data-id="'+esc(p.id)+'">⏸ '+esc(L('pause'))+'</button>';
+ }).join('<hr style="border:0;border-top:1px solid #ffffff30;margin:24px 0">');
+}
+
+function confirmBtns(id,action){
+ return '<span class="small">'+esc(L('sure'))+'</span><button class="danger" data-a="yes" data-id="'+esc(id)+'" data-do="'+action+'">'+esc(L('yes'))+'</button><button data-a="no">'+esc(L('no'))+'</button>';
+}
+
+function cardHtml(p){
+ const isOpen=open.has(p.id),cf=confirmAsk&&confirmAsk.id===p.id?confirmAsk.action:null;
+ let h='<div class="card'+(p.run?' on':'')+'"><div class="head"><span class="yarn" style="background:'+esc(p.color)+'"></span><h3>'+esc(p.name)+'</h3></div>'+
+  '<div class="tot" data-live="t" data-id="'+esc(p.id)+'">'+clock(total(p))+'</div>'+
+  '<div class="small">'+esc(L('today'))+': <b>'+hm(sumIn(p,dayStart()))+'</b> · '+esc(L('week'))+': <b>'+hm(sumIn(p,dayStart()-6*D))+'</b> · <b>'+p.sessions.length+'</b> '+esc(plural(p.sessions.length))+'</div>'+
+  '<div class="acts"><button class="play'+(p.run?' on':'')+'" data-a="toggle" data-id="'+esc(p.id)+'">'+(p.run?'⏸ '+esc(L('pause')):'▶ '+esc(L('start')))+'</button>'+
+  '<button class="ghost" data-a="open" data-id="'+esc(p.id)+'">'+esc(isOpen?L('hide'):L('details'))+'</button></div>';
+ if(isOpen){
+  const ses=p.sessions.map((x,i)=>({...x,i})).reverse().slice(0,40);
+  h+='<div class="more">'+
+  '<div><h4>'+esc(L('tag'))+'</h4><div class="link">'+esc(tagUrl(p.id))+'</div><div class="field" style="margin-top:8px"><button data-a="copy" data-id="'+esc(p.id)+'">'+esc(L('copy'))+'</button></div><p class="note">'+esc(L('tagHow'))+'</p></div>'+
+  '<div><h4>'+esc(L('fixTime'))+'</h4><div class="field"><input type="number" min="1" inputmode="numeric" id="adj-'+esc(p.id)+'" aria-label="minutes"><button data-a="plus" data-id="'+esc(p.id)+'">'+esc(L('plus'))+'</button><button data-a="minus" data-id="'+esc(p.id)+'">'+esc(L('minus'))+'</button></div>'+
+   (p.adj?'<p class="note">'+esc(L('adj'))+': '+(p.adj>0?'+':'')+hm(p.adj)+'</p>':'')+'</div>'+
+  '<div><h4>'+esc(L('sessions'))+'</h4>'+(ses.length?'<ul class="log">'+ses.map(x=>'<li><span>'+fmtD(x.s)+', '+fmtT(x.s)+'–'+fmtT(x.e)+'</span><b>'+hm(x.e-x.s)+'</b><button class="ghost" data-a="delses" data-id="'+esc(p.id)+'" data-i="'+x.i+'" aria-label="delete">×</button></li>').join('')+'</ul>':'<p class="note">'+esc(L('noSessions'))+'</p>')+'</div>'+
+  '<div><h4>'+esc(L('rename'))+'</h4><div class="field"><input class="wide" id="nm-'+esc(p.id)+'" maxlength="40" value="'+esc(p.name)+'" aria-label="name"><button data-a="rename" data-id="'+esc(p.id)+'">'+esc(L('save'))+'</button></div>'+
+   '<div class="field" style="margin-top:10px">'+COLORS.map(c=>'<button aria-label="colour" data-a="color" data-id="'+esc(p.id)+'" data-c="'+c+'" style="width:44px;padding:0;background:'+c+';border:'+(c===p.color?'3px solid var(--ink)':'0')+'"></button>').join('')+'</div></div>'+
+  '<div class="field">'+(cf?confirmBtns(p.id,cf):
+   '<button data-a="ask" data-id="'+esc(p.id)+'" data-do="finish">'+esc(L('finish'))+'</button><button data-a="ask" data-id="'+esc(p.id)+'" data-do="reset">'+esc(L('reset'))+'</button><button class="danger" data-a="ask" data-id="'+esc(p.id)+'" data-do="del">'+esc(L('del'))+'</button>')+'</div>'+
+  '</div>';
+ }
+ return h+'</div>';
+}
+
+function render(){
+ document.documentElement.lang=st.lang;
+ document.title=L('title');
+ document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=L(el.dataset.t)});
+ $('lang').textContent=L('lang');
+ $('newname').placeholder=L('newName');
+ $('hero').innerHTML=heroHtml();
+ $('list').innerHTML=active().map(cardHtml).join('');
+ const dn=st.projects.filter(p=>p.done);
+ $('donewrap').hidden=!dn.length;
+ $('done').innerHTML=dn.map(p=>{const cf=confirmAsk&&confirmAsk.id===p.id?confirmAsk.action:null;
+  return '<li><span><span class="yarn" style="display:inline-block;vertical-align:-2px;margin-right:8px;background:'+esc(p.color)+'"></span>'+esc(p.name)+'</span><b>'+hm(total(p))+'</b><span class="small">'+(p.doneAt?fmtD(p.doneAt):'')+'</span>'+
+  (cf?confirmBtns(p.id,cf):'<button data-a="back" data-id="'+esc(p.id)+'">'+esc(L('back'))+'</button><button class="ghost" data-a="ask" data-id="'+esc(p.id)+'" data-do="del">'+esc(L('del'))+'</button>')+'</li>'}).join('');
+ $('storenote').textContent=canStore?L('store'):L('noStore');
+}
+
+function tick(){
+ document.querySelectorAll('[data-live]').forEach(el=>{const p=P(el.dataset.id);if(!p)return;el.textContent=el.dataset.live==='s'?(p.run?clock(now()-p.run):''):clock(total(p))});
+ if(overP){const p=P(overP);if(p)$('o3').textContent=clock(total(p))}
+}
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button[data-a]');if(!b)return;
+ const p=P(b.dataset.id),a=b.dataset.a;
+ if(a==='toggle'&&p){tap(p.id,false);return}
+ if(a==='pause'&&p){pauseP(p);save()}
+ else if(a==='fixrun'&&p){const m=+$('fixmin-'+p.id).value;if(p.run&&m>0){p.sessions.push({s:p.run,e:p.run+m*M});p.run=null;save()}}
+ else if(a==='open'&&p){open.has(p.id)?open.delete(p.id):open.add(p.id);confirmAsk=null}
+ else if(a==='copy'&&p){const t=tagUrl(p.id);try{navigator.clipboard.writeText(t).then(()=>toast(L('copied')),()=>toast(t))}catch(x){toast(t)}return}
+ else if((a==='plus'||a==='minus')&&p){const m=+$('adj-'+p.id).value;if(m>0){p.adj=(p.adj||0)+(a==='plus'?1:-1)*m*M;if(total(p)<0)p.adj-=total(p);save()}}
+ else if(a==='delses'&&p){p.sessions.splice(+b.dataset.i,1);save()}
+ else if(a==='rename'&&p){const v=$('nm-'+p.id).value.trim();if(v){p.name=v;save()}}
+ else if(a==='color'&&p){p.color=b.dataset.c;save()}
+ else if(a==='ask'&&p){confirmAsk={id:p.id,action:b.dataset.do}}
+ else if(a==='no'){confirmAsk=null}
+ else if(a==='yes'&&p){const d=b.dataset.do;
+  if(d==='finish'){pauseP(p);p.done=true;p.doneAt=now();open.delete(p.id)}
+  else if(d==='reset'){p.sessions=[];p.adj=0;p.run=null;toast(L('resetDone'))}
+  else if(d==='del'){st.projects=st.projects.filter(q=>q!==p);open.delete(p.id)}
+  confirmAsk=null;save()}
+ else if(a==='back'&&p){p.done=false;p.doneAt=null;save()}
+ render();
+});
+
+$('lang').onclick=()=>{st.lang=st.lang==='ru'?'en':'ru';save();render()};
+$('addbtn').onclick=()=>{$('addform').hidden=false;$('addbtn').hidden=true;$('newname').focus()};
+$('addcancel').onclick=()=>{$('addform').hidden=true;$('addbtn').hidden=false};
+$('addform').onsubmit=e=>{e.preventDefault();const v=$('newname').value.trim();const id=nextId();
+ st.projects.push({id,name:v||L('newProj')+' '+id,color:COLORS[st.projects.length%COLORS.length],sessions:[],adj:0,run:null,done:false});
+ $('newname').value='';$('addform').hidden=true;$('addbtn').hidden=false;open.add(id);save();render()};
+$('dl').onclick=()=>{const blob=new Blob([JSON.stringify(st,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='knit-timer-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove()};
+$('up').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const d=JSON.parse(t);if(!d||!Array.isArray(d.projects))throw 0;st=d;save();render();toast(L('restored'))}).catch(()=>toast(L('bad')));e.target.value=''};
+
+function readTag(){
+ let id=null;
+ try{id=new URLSearchParams(location.search).get('t')}catch(e){}
+ if(!id){const m=location.hash.match(/^#t-([A-Za-z0-9]{1,12})$/);if(m)id=m[1]}
+ if(id){try{history.replaceState(null,'',location.pathname)}catch(e){}tap(id,true)}
+}
+
+render();readTag();setInterval(tick,1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+window.addEventListener('storage',e=>{if(e.key===KEY){try{st=JSON.parse(e.newValue);render()}catch(x){}}});
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+}
+</script>
+</body>
+</html>

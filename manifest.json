@@ -1,0 +1,13 @@
+{
+  "name": "Сколько вяжу",
+  "short_name": "Вязание",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#4a1d5c",
+  "theme_color": "#4a1d5c",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}
